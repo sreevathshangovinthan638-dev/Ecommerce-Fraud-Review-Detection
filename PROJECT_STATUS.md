@@ -21,3 +21,7 @@ Built separate text and numeric fraud research workflows with TF-IDF, anomaly sc
 ## Follow-up verification
 
 Review checks use token boundaries and simple negation. Product trust includes the sample size. JSON exports include alert decisions, source and feature contributions. Unit tests cover case and whitespace normalization, repetition, sentiment and trust.
+
+## Deployment preparation
+
+[Hosting guide](DEPLOYMENT.md) · Local 390 px browser workflow passed. Cloud verification is tracked separately.

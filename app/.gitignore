@@ -9,3 +9,4 @@ __pycache__/
 *.pem
 .private*
 .streamlit/secrets.toml
+*.joblib

@@ -4,4 +4,6 @@ numpy
 scikit-learn
 paho-mqtt
 requests
-xgboost
+joblib
+xgboost-cpu; platform_system == 'Linux' and platform_machine == 'x86_64'
+xgboost; platform_system != 'Linux' or platform_machine != 'x86_64'
