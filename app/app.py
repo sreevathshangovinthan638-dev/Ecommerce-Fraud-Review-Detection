@@ -22,6 +22,18 @@ upload = st.file_uploader(
 if upload:
     try:
         df = pd.read_csv(upload, nrows=30001)[df.columns]
+        if name == "reviews":
+            df["text"] = df.text.fillna("").astype(str)
+            df = df[df.text.str.strip().ne("")]
+        else:
+            for col in df.columns[:-1]:
+                df[col] = pd.to_numeric(df[col], errors="coerce").replace(
+                    [float("inf"), float("-inf")], float("nan")
+                )
+                if df[col].isna().all():
+                    raise ValueError()
+        if not cyber and set(df.label.dropna().astype(str)) != {"0", "1"}:
+            raise ValueError()
         if len(df) > 30000 or df.label.nunique() > 30:
             raise ValueError()
     except Exception:
@@ -55,37 +67,36 @@ with st.form("record"):
     else:
         cols = st.columns(3)
         row = {
-            k: cols[i % 3].number_input(k, value=float(df[k].median()))
+            k: cols[i % 3].number_input(
+                k, value=float(pd.to_numeric(df[k], errors="coerce").fillna(0).median())
+            )
             for i, k in enumerate(df.columns[:-1])
         }
     if st.form_submit_button("Score and log"):
         result, weights = predict(pd.DataFrame([row]), bundle)
         record = dict(dataset=name, **result)
         if name == "reviews":
-            clean = " ".join(text.lower().split())
-            duplicate = clean in set(df.text.str.lower().str.split().str.join(" "))
-            repeated = bool(re.search(r"(\w+)\s+\1\b|!{3}", clean))
-            tone = sum(w in clean for w in ["great", "amazing", "good"]) - sum(
-                w in clean for w in ["poor", "bad", "broken"]
-            )
-            record.update(
-                product=product,
-                duplicate=duplicate,
-                repeated=repeated,
-                sentiment=["negative", "neutral", "positive"][1 + int(np.sign(tone))],
-            )
+            from review import signals
+
+            if not text.strip() or not product.strip():
+                st.error("Enter a product and review")
+                st.stop()
+            record.update(product=product.strip(), **signals(text, df.text))
             st.write(
                 "Lexicon sentiment is descriptive only. Duplicate check uses the loaded corpus."
             )
             st.write(record)
         st.metric("Suspicious probability estimate", f"{result['risk']:.1%}")
         st.write("Predicted class", result["category"])
-        if (
+        record["alert"] = bool(
             result["risk"] >= 0.5
             or result["anomaly"]
             or record.get("duplicate")
             or record.get("repeated")
-        ):
+        )
+        record["evidence"] = {str(k): round(float(v), 5) for k, v in weights.items()}
+        record["source"] = "operator CSV" if upload else "bundled sample"
+        if record["alert"]:
             st.warning("Flag for human review")
         st.caption(
             "Tree SHAP · raw margin contributions, predicted class for multiclass and class 1 for binary"
@@ -99,4 +110,6 @@ if not cyber:
         )
         if "product" in events:
             st.write("Product trust proxy · 100 × (1 − mean review risk)")
-            st.dataframe((100 * (1 - events.groupby("product").risk.mean())).round(1))
+            from review import trust
+
+            st.dataframe(trust(events))

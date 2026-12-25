@@ -61,3 +61,7 @@ Stratified 75/25 split with seed 42. Numeric imputation and scaling or text TF-I
 
 
 See [project status](PROJECT_STATUS.md) for verification boundaries and remaining work.
+
+## Follow-up verification
+
+Review checks use token boundaries and simple negation. Product trust includes the sample size. JSON exports include alert decisions, source and feature contributions. Unit tests cover case and whitespace normalization, repetition, sentiment and trust.

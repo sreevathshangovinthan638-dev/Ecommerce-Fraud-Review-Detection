@@ -26,6 +26,10 @@ def start(title):
         st.rerun()
 
 
+def report(rows):
+    return json.dumps(rows, ensure_ascii=False, indent=2, allow_nan=False)
+
+
 def history(record=None):
     with closing(sqlite3.connect("events.sqlite3")) as db, db:
         db.execute("create table if not exists events (t text, data text)")
@@ -46,9 +50,14 @@ def history(record=None):
     st.subheader("Event history")
     if rows:
         df = pd.DataFrame(rows)
+        if "alert" in df:
+            st.metric("Flagged events", int(df.alert.eq(True).sum()))
+            if st.checkbox("Show flagged events only"):
+                rows = [r for r in rows if r.get("alert")]
+                df = pd.DataFrame(rows)
         st.dataframe(df)
         st.download_button(
-            "Download report", df.to_json(orient="records", indent=2), "events.json"
+            "Download report", report(rows), "events.json", mime="application/json"
         )
     else:
         st.caption("No events recorded yet.")
