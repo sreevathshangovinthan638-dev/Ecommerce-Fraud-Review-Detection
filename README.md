@@ -5,7 +5,7 @@
 
 [![Checks](https://github.com/sreevathshangovinthan638-dev/Ecommerce-Fraud-Review-Detection/actions/workflows/verify-app.yml/badge.svg)](https://github.com/sreevathshangovinthan638-dev/Ecommerce-Fraud-Review-Detection/actions/workflows/verify-app.yml) [![Pages](https://github.com/sreevathshangovinthan638-dev/Ecommerce-Fraud-Review-Detection/actions/workflows/pages.yml/badge.svg)](https://github.com/sreevathshangovinthan638-dev/Ecommerce-Fraud-Review-Detection/actions/workflows/pages.yml)
 
-**Streamlit · Python · TF-IDF · XGBoost**
+**GitHub Pages · JavaScript · TF-IDF · XGBoost**
 
 Dataset → Features → Models → Explanation → History
 

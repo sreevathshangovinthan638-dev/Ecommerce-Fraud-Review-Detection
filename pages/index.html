@@ -1,1 +1,76 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Commerce risk lab</title><meta http-equiv="refresh" content="0;url=https://sv638-fraud.onrender.com/"><h1>Commerce risk lab</h1><a href="https://sv638-fraud.onrender.com/">Open Streamlit dashboard</a></html>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Commerce risk lab</title>
+<style>
+*{box-sizing:border-box}body{background:#f1f5f2;color:#17342f;font:16px/1.55 system-ui;margin:auto;max-width:1120px;padding:24px}h1,h2,p{margin:0 0 12px}header{background:#113d38;color:white;padding:28px;border-radius:20px;margin-bottom:20px}h1{font:normal clamp(32px,5vw,58px) Georgia}small{letter-spacing:.1em;color:#aeead4;font-weight:bold}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(335px,100%),1fr));gap:18px}section,article{min-width:0;background:white;padding:22px;border:1px solid #dce3de;border-radius:18px}article{margin-top:18px}label{display:block;margin:12px 0}input,select,textarea,button,a{accent-color:#126355;font:inherit}button,a{display:inline-block;background:#126355;color:white;border:0;border-radius:9px;padding:10px 15px;margin:6px 4px 6px 0;cursor:pointer}input:not([type=checkbox]),select,textarea{width:100%;padding:6px;background:#f2f7f5;border:1px solid #c3d6d1;border-radius:6px}output{float:right;font-weight:bold}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:8px;border-bottom:1px solid #dee9e3;white-space:nowrap}summary{cursor:pointer;color:#135845;font-weight:bold}#state{font:34px Georgia;color:#126355;padding:12px 0}#state.warn{color:#a63719}canvas{width:100%}[hidden]{display:none}pre{white-space:pre-wrap;overflow-wrap:anywhere}button.secondary{background:#e9efec;color:#16584c}
+</style>
+<header><small>PUBLIC DEMO &nbsp; / &nbsp; BROWSER SESSION</small><h1>Commerce risk lab</h1>Synthetic teaching data. Uncalibrated estimates, unsuitable for enforcement. Lexicon sentiment is descriptive only.</header>
+<main><section id="controls"><h2>Inspect a record</h2><label>Dataset<select id="dataset"><option>reviews</option><option>transactions</option></select></label><div id="fields"></div><button id="score">Score and log</button><h3>Held-out performance · macro averages</h3><div id="performance"></div><h3>Confusion matrices</h3><div id="matrices"></div></section>
+<section aria-live="polite"><h2>Result</h2><div id="state"></div><div id="details"></div></section></main>
+<article><h2>Event history</h2><p id="count"></p><label><input type="checkbox" id="filter"> Show flagged events only</label><div id="rows"></div><a id="download" download="events.json">Download report</a><button class="secondary" id="clear">Clear demo history</button><div id="summary"></div></article>
+<script src="model.js"></script><script src="score.js"></script><script>
+const $=id=>document.getElementById(id),val=id=>$(id).value,num=id=>Number(val(id)),checked=id=>$(id).checked;
+let historyRows=[],url;
+function table(parent,list){
+ parent.replaceChildren();if(!list.length)return;
+ let wrap=document.createElement('div'),t=document.createElement('table'),keys=[...new Set(list.flatMap(Object.keys))];
+ wrap.className='scroll';wrap.append(t);parent.append(wrap);
+ for(const row of [null,...list]){
+  const tr=t.insertRow();
+  for(const k of keys){const c=document.createElement(row?'td':'th');tr.append(c);const v=row?row[k]:k;c.textContent=typeof v==='object'?JSON.stringify(v):v??''}
+ }
+}
+function render(){
+ const rows=historyRows.filter(x=>!checked('filter')||x.alert);
+ $('count').textContent=historyRows.length+' recorded · Flagged events '+historyRows.filter(x=>x.alert).length+' · Latest 100 per session';
+ table($('rows'),rows);
+ if(url)URL.revokeObjectURL(url);
+ $('download').href=url=URL.createObjectURL(new Blob([JSON.stringify(rows,null,2)],{type:'application/json'}));
+ $('download').hidden=!historyRows.length;
+ summarize(historyRows)
+}
+function save(record){historyRows.unshift({utc:new Date().toISOString(),...record});historyRows.length=Math.min(100,historyRows.length);render()}
+$('filter').onchange=render;$('clear').onclick=()=>{historyRows=[];render()};
+function result(title,alert,record){
+ $('state').textContent=title;$('state').className=alert?'warn':'';
+ table($('details'),Object.entries(record).map(([Metric,Value])=>({Metric,Value})))
+}
+function setup(){
+ const m=models[val('dataset')];
+ $('fields').replaceChildren();
+ for(const [key,v] of Object.entries(m.defaults||{product:'Sample A',text:'Amazing offer buy now'})){
+  let label=document.createElement('label');label.textContent=key.replaceAll('_',' ');
+  let input=document.createElement(key==='text'?'textarea':'input');input.id=key;
+  if(m.defaults){input.type='number';input.step='any'}
+  input.value=v;label.append(input);$('fields').append(label)
+ }
+ table($('performance'),Object.entries(m.scores).map(([model,s])=>({model,...Object.fromEntries(Object.entries(s).map(([k,v])=>[k,+v.toFixed(4)]))})));
+ $('matrices').replaceChildren();
+ for(const [model,rows] of Object.entries(m.matrices)){
+  let d=document.createElement('details'),s=document.createElement('summary'),box=document.createElement('div');s.textContent=model;d.append(s,box);$('matrices').append(d);
+  table(box,rows.map((row,i)=>({Actual:model.startsWith('Isolation')?i:m.labels[i],...row})))
+ }
+ $('details').replaceChildren();$('state').textContent='Ready to score'
+}
+$('dataset').onchange=setup;setup();
+$('score').onclick=()=>{
+ const dataset=val('dataset'),m=models[dataset],row={};
+ for(const input of $('fields').querySelectorAll('input,textarea')){
+  if(!input.value.trim()||!input.checkValidity()){input.focus();return result('Complete all fields',true,{})}
+  row[input.id]=m.defaults?Number(input.value):input.value
+ }
+ const r=score(dataset,row);save(r);
+ result((r.alert?'Flag for human review · ':'')+(r.risk*100).toFixed(1)+'% suspicious',r.alert,{...r,evidence:'Tree SHAP · raw margin'});
+ for(const [name,value] of Object.entries(r.evidence)){
+  const bar=document.createElement('div');bar.textContent=name+'  '+value;
+  bar.style.borderLeft=Math.max(1,100*Math.abs(value)/Math.max(...Object.values(r.evidence).map(Math.abs),.001))+'px solid '+(value<0?'#cf884e':'#126355');bar.style.paddingLeft='6px';bar.style.margin='6px';$('details').append(bar)
+ }
+}
+function summarize(rows){
+ const products=new Map();
+ for(const r of rows)if(r.product){
+  const item=products.get(r.product)||{sum:0,size:0};item.sum+=r.risk;item.size++;products.set(r.product,item)
+ }
+ table($('summary'),Array.from(products,([product,x])=>({product,'Trust proxy':(100*(1-x.sum/x.size)).toFixed(1),size:x.size})))
+}
+
+render()
+</script></html>

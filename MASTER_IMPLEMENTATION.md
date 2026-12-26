@@ -1,10 +1,12 @@
 # Commerce risk lab · master implementation guide
 
+**26 December 2026 · Public runtime** — The public [browser app](pages/index.html) runs on GitHub Pages without Render calls. History stays in the tab. The Python implementation remains available locally for comparison. Render instructions below refer to the previous deployment. For model updates run python build_models.py and python export_browser.py from app. Compare model outputs before publishing.
+
 [Overview](README.md) · [Architecture](#architecture) · [Setup](#local-setup) · [Checks](#checks) · [Release](#release) · [Source map](#source-map)
 
 Inspect review language and transaction risk using independent training tables.
 
-**Reference revision** [10546fb0](https://github.com/sreevathshangovinthan638-dev/Ecommerce-Fraud-Review-Detection/tree/10546fb095eea75c14d718d6b76e86eb0d7928cb) · Streamlit · Python · TF-IDF · XGBoost
+**Reference revision** [10546fb0](https://github.com/sreevathshangovinthan638-dev/Ecommerce-Fraud-Review-Detection/tree/10546fb095eea75c14d718d6b76e86eb0d7928cb) · GitHub Pages · JavaScript · TF-IDF · XGBoost
 
 ## Reproduce the reference
 
@@ -104,7 +106,7 @@ Review checks use token boundaries and simple negation. Product trust includes t
 ## Release
 
 1. Run the local tests above. [Application CI](.github/workflows/verify-app.yml) and [Pages](.github/workflows/pages.yml) run independently. A successful static deployment alone cannot verify the backend.
-2. The [Pages entry](pages/index.html) redirects to a Streamlit service. Build the CPU image from app/Dockerfile. Check /_stcore/health, submit an event and parse its download. Update the redirect after verifying the destination.
+2. The [Pages entry](pages/index.html) runs directly in the browser. The following Streamlit steps apply only to the legacy fallback. Build the CPU image from app/Dockerfile. Check /_stcore/health, submit an event and parse its download. Update the redirect after verifying the destination.
 3. Follow [deployment settings](DEPLOYMENT.md). Replace original account names and service addresses in a fork. Keep secrets outside Git and use fictional inputs only.
 4. Open [the demo](https://sreevathshangovinthan638-dev.github.io/Ecommerce-Fraud-Review-Detection/) and repeat the walkthrough. If a release fails, redeploy the last passing revision and compatible configuration. Back up data before migrations. Code rollback alone cannot undo database changes.
 
