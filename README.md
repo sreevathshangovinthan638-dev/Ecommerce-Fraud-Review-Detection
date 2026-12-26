@@ -1,71 +1,25 @@
-# Commerce risk lab
+<p align="center"><a href="https://sreevathshangovinthan638-dev.github.io/Ecommerce-Fraud-Review-Detection/"><img src="docs/logo.svg" width="86" alt="Launch Commerce risk lab"></a></p>
+<h1 align="center">Commerce risk lab</h1>
+<p align="center">Inspect review language and transaction risk using independent training tables.</p>
+<p align="center"><a href="https://sreevathshangovinthan638-dev.github.io/Ecommerce-Fraud-Review-Detection/"><strong>▶ Open demo</strong></a> · <a href="MASTER_IMPLEMENTATION.md">📘 Build guide</a> · <a href="MASTER_IMPLEMENTATION.md#architecture">🧭 Architecture</a> · <a href="https://github.com/sreevathshangovinthan638-dev/Ecommerce-Fraud-Review-Detection/actions">⚙️ CI/CD</a></p>
 
-[GitHub Pages](https://sreevathshangovinthan638-dev.github.io/Ecommerce-Fraud-Review-Detection/) · Redirects to the Python dashboard on Render. Pages publishes on pushes to main.
+[![Checks](https://github.com/sreevathshangovinthan638-dev/Ecommerce-Fraud-Review-Detection/actions/workflows/verify-app.yml/badge.svg)](https://github.com/sreevathshangovinthan638-dev/Ecommerce-Fraud-Review-Detection/actions/workflows/verify-app.yml) [![Pages](https://github.com/sreevathshangovinthan638-dev/Ecommerce-Fraud-Review-Detection/actions/workflows/pages.yml/badge.svg)](https://github.com/sreevathshangovinthan638-dev/Ecommerce-Fraud-Review-Detection/actions/workflows/pages.yml)
 
-[Live demo](https://sv638-fraud.onrender.com) · [GitHub](https://github.com/sreevathshangovinthan638-dev/Ecommerce-Fraud-Review-Detection) · Verified on 25 December 2026 at 390 px. Use fictional data only. Allow time for a cold start. [Verification](PROJECT_STATUS.md)
+**Streamlit · Python · TF-IDF · XGBoost**
 
-Inspect review language and transaction risk using independent training tables.
+Dataset → Features → Models → Explanation → History
 
-![Verified local screen](app/preview.png)
+[![Open the demo from the local preview](app/preview.png)](https://sreevathshangovinthan638-dev.github.io/Ecommerce-Fraud-Review-Detection/)
 
-## Local setup
-
-Use Python 3.14 and an isolated environment. From the repository root run the following in PowerShell.
-
-```powershell
-cd app
-python -m venv .venv
-.venv/Scripts/Activate.ps1
-python -m pip install -r requirements.txt
-python -m unittest
-$env:DASH_PASSWORD = [guid]::NewGuid().ToString('N')
-Write-Host $env:DASH_PASSWORD
-python -m streamlit run app.py --server.address=127.0.0.1 --server.port=8506
-```
-
-Keep the single-operator dashboard on localhost. The password is checked in memory. events.sqlite3 is a local, unencrypted log. The JSON report includes up to 1,000 recent events. Do not load sensitive customer or operational records.
-
-## Walkthrough
+<details>
+<summary>Try the workflow</summary>
 
 Select reviews, copy a review from the corpus and score it. Check exact duplication, repetition and the product aggregate. Switch to transactions and compare models. Use only authorized data.
 
-## Architecture
+Use fictional data only. Synthetic seed 81. Logistic review macro F1 0.894 and XGBoost transaction macro F1 0.925.
 
-```mermaid
-flowchart LR
-  Operator --> Streamlit --> Evaluation --> SQLite
-  SQLite --> Report
-```
+</details>
 
-## Workflow
+[Mobile preview](app/mobile.png) · [Test scope](PROJECT_STATUS.md) · [Deployment](DEPLOYMENT.md) · [Rebuild from scratch](MASTER_IMPLEMENTATION.md)
 
-```mermaid
-flowchart TD
-  N0["Dataset"] --> N1["Features"] --> N2["Models"] --> N3["Explanation"] --> N4["History"]
-```
-
-## Design and data
-
-Run python sample.py to regenerate two synthetic CSVs with seed 81. The review corpus uses templated phrases and noise. Transaction labels use simulated rules and noise. Synthetic test performance is not evidence of production fraud detection. Repeated identical texts with conflicting labels are excluded from training.
-
-## Measured performance
-
-Stratified 75/25 split with seed 42. Numeric imputation and scaling or text TF-IDF are fitted on training data. Isolation Forest trains on the baseline class only and reports binary macro scores. Other models use all labels. The dashboard uses XGBoost probabilities and its native Tree SHAP contributions. These estimates have not been calibrated.
-
-|Table|Model|Macro precision|Macro recall|Macro F1|Test rows|
-|---|---|---:|---:|---:|---:|
-|reviews.csv|Logistic|0.909|0.887|0.894|140|
-|reviews.csv|Forest|0.889|0.875|0.880|140|
-|reviews.csv|XGBoost|0.903|0.878|0.887|140|
-|reviews.csv|Isolation (binary)|0.293|0.500|0.369|140|
-|transactions.csv|Logistic|0.873|0.765|0.802|250|
-|transactions.csv|Forest|0.943|0.900|0.919|250|
-|transactions.csv|XGBoost|0.954|0.902|0.925|250|
-|transactions.csv|Isolation (binary)|0.620|0.674|0.562|250|
-
-
-See [project status](PROJECT_STATUS.md) for verification boundaries and remaining work.
-
-## Follow-up verification
-
-Review checks use token boundaries and simple negation. Product trust includes the sample size. JSON exports include alert decisions, source and feature contributions. Unit tests cover case and whitespace normalization, repetition, sentiment and trust.
+[Explore all eight projects](PROJECT_DIRECTORY.md)
